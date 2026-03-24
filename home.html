@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PlaySafe - Layar Beranda</title>
+    <!-- Menggunakan font Fredoka One untuk gaya tulisan kartun/gelembung -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&display=swap" rel="stylesheet">
+    <!-- FontAwesome untuk Ikon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --border-dark: #1e3046;
+            --sky-top: #6dc3ff;
+            --sky-bottom: #cbf0ff;
+            --grass-light: #8cd83c;
+            --grass-dark: #6eb926;
+            
+            --btn-green: #5cdb3b;
+            --btn-green-dark: #3a9d1d;
+            
+            --btn-blue: #2ab6ff;
+            --btn-blue-dark: #1279ba;
+            
+            --btn-yellow: #ffce33;
+            --btn-yellow-dark: #cf9b15;
+            
+            --btn-orange: #ff8b26;
+            --btn-orange-dark: #cc5b0b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none; /* Mencegah seleksi teks */
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #2c3e50; /* Latar belakang luar */
+            font-family: 'Fredoka One', cursive;
+            overflow: hidden;
+        }
+
+        /* Container Utama (Layar Game) */
+        .game-container {
+            position: relative;
+            width: 100%;
+            max-width: 900px;
+            aspect-ratio: 16 / 9;
+            background: linear-gradient(to bottom, var(--sky-top), var(--sky-bottom));
+            border-radius: 30px;
+            border: 8px solid var(--border-dark);
+            box-shadow: 0 20px 0 rgba(0, 0, 0, 0.3), inset 0 0 0 4px rgba(255,255,255,0.3);
+            overflow: hidden;
+        }
+
+        /* --- LATAR BELAKANG (BACKGROUND) --- */
+        
+        /* Efek sinar matahari berputar di langit */
+        .sun-rays {
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: repeating-conic-gradient(
+                from 0deg,
+                rgba(255, 255, 255, 0.15) 0deg 15deg,
+                transparent 15deg 30deg
+            );
+            animation: rotateRays 60s linear infinite;
+            z-index: 1;
+        }
+
+        @keyframes rotateRays {
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Matahari */
+        .sun {
+            position: absolute;
+            top: 20px;
+            right: 40px;
+            width: 80px;
+            height: 80px;
+            background-color: #ffde00;
+            border-radius: 50%;
+            border: 4px solid var(--border-dark);
+            z-index: 2;
+        }
+        .sun::before, .sun::after {
+            content: '';
+            position: absolute;
+            background-color: var(--border-dark);
+            border-radius: 50%;
+            width: 8px;
+            height: 8px;
+            top: 30px;
+        }
+        .sun::before { left: 20px; }
+        .sun::after { right: 20px; }
+        .sun-smile {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 10px;
+            border-bottom: 4px solid var(--border-dark);
+            border-radius: 0 0 20px 20px;
+        }
+        /* Sinar matahari kecil di luar matahari bulat */
+        .sun-spike {
+            position: absolute;
+            width: 12px;
+            height: 25px;
+            background-color: #ffde00;
+            border: 3px solid var(--border-dark);
+            border-radius: 10px;
+            top: 50%; left: 50%;
+            transform-origin: 50% 50px; /* Titik putar di tengah matahari */
+        }
+        .sp-1 { transform: translate(-50%, -50px) rotate(0deg); }
+        .sp-2 { transform: translate(-50%, -50px) rotate(45deg); }
+        .sp-3 { transform: translate(-50%, -50px) rotate(90deg); }
+        .sp-4 { transform: translate(-50%, -50px) rotate(135deg); }
+        .sp-5 { transform: translate(-50%, -50px) rotate(180deg); }
+        .sp-6 { transform: translate(-50%, -50px) rotate(225deg); }
+        .sp-7 { transform: translate(-50%, -50px) rotate(270deg); }
+        .sp-8 { transform: translate(-50%, -50px) rotate(315deg); }
+
+        /* Awan */
+        .cloud {
+            position: absolute;
+            background: #fff;
+            border-radius: 50px;
+            border: 4px solid var(--border-dark);
+            z-index: 2;
+        }
+        .cloud::before, .cloud::after {
+            content: '';
+            position: absolute;
+            background: #fff;
+            border-radius: 50%;
+            border: 4px solid var(--border-dark);
+            border-bottom: none;
+        }
+        .cloud-1 { width: 100px; height: 40px; top: 120px; left: 80px; }
+        .cloud-1::before { width: 50px; height: 50px; top: -25px; left: 15px; }
+        .cloud-1::after { width: 40px; height: 40px; top: -15px; right: 10px; }
+        
+        .cloud-2 { width: 80px; height: 30px; top: 80px; right: 180px; transform: scale(0.8); }
+        .cloud-2::before { width: 40px; height: 40px; top: -20px; left: 10px; }
+        .cloud-2::after { width: 30px; height: 30px; top: -10px; right: 10px; }
+
+        /* Pelangi */
+        .rainbow-container {
+            position: absolute;
+            right: 0;
+            bottom: 20%;
+            width: 250px;
+            height: 150px;
+            overflow: hidden;
+            z-index: 2;
+        }
+        .rainbow {
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            border: 6px solid var(--border-dark);
+            box-shadow: 
+                inset 0 0 0 15px #ff5252,
+                inset 0 0 0 21px var(--border-dark),
+                inset 0 0 0 36px #ffce33,
+                inset 0 0 0 42px var(--border-dark),
+                inset 0 0 0 57px #5cdb3b,
+                inset 0 0 0 63px var(--border-dark);
+            bottom: -150px;
+            right: -50px;
+        }
+
+        /* Bukit (Landscape) */
+        .landscape {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 50%;
+            z-index: 3;
+        }
+        .hill {
+            position: absolute;
+            border-radius: 50% 50% 0 0;
+            border-top: 5px solid var(--border-dark);
+            border-bottom: none;
+        }
+        .hill-back-left {
+            background-color: var(--grass-dark);
+            width: 70%; height: 60%;
+            bottom: 20%; left: -20%;
+        }
+        .hill-back-right {
+            background-color: var(--grass-dark);
+            width: 80%; height: 70%;
+            bottom: 10%; right: -20%;
+        }
+        .hill-front {
+            background-color: var(--grass-light);
+            width: 140%; height: 45%;
+            bottom: -10%; left: -20%;
+            box-shadow: inset 0 10px 0 rgba(255,255,255,0.2);
+            z-index: 4;
+            border-top: 6px solid var(--border-dark);
+        }
+
+        /* Pohon Sederhana */
+        .tree { position: absolute; z-index: 3; }
+        .tree-1 { left: 40px; bottom: 35%; transform: scale(1.2); }
+        .tree-2 { left: 120px; bottom: 30%; transform: scale(0.8); z-index: 4; }
+        .tree-3 { right: 280px; bottom: 32%; transform: scale(0.9); }
+        .trunk {
+            width: 20px; height: 40px;
+            background: #8b5a2b;
+            border: 4px solid var(--border-dark);
+            border-bottom: none;
+            margin: 0 auto;
+        }
+        .leaves {
+            width: 70px; height: 70px;
+            background: #3a9d1d;
+            border-radius: 50%;
+            border: 4px solid var(--border-dark);
+            position: relative;
+            top: 10px;
+            box-shadow: inset -10px -10px 0 rgba(0,0,0,0.2);
+        }
+        .leaves::before {
+            content: ''; position: absolute;
+            width: 50px; height: 50px;
+            background: #5cdb3b;
+            border-radius: 50%;
+            border: 4px solid var(--border-dark);
+            top: -20px; left: -15px;
+        }
+
+        /* Hiasan Bunga/Bintang Kuning */
+        .sparkle {
+            position: absolute;
+            color: #ffce33;
+            font-size: 20px;
+            text-shadow: 0 0 2px var(--border-dark);
+            z-index: 5;
+        }
+        .spk-1 { top: 35%; left: 35%; font-size: 14px;}
+        .spk-2 { top: 30%; right: 15%; font-size: 24px;}
+        .spk-3 { bottom: 15%; left: 40%; font-size: 18px; color: #ff8b26;}
+        .spk-4 { bottom: 20%; right: 30%; font-size: 16px;}
+        .spk-5 { bottom: 10%; right: 5%; font-size: 22px; color: #ff8b26;}
+
+
+        /* --- ELEMEN UI (USER INTERFACE) --- */
+        
+        .ui-layer {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            pointer-events: none; /* Biarkan klik tembus ke elemen anak */
+        }
+
+        /* Label Atas "HOME SCREEN" */
+        .top-tag-container {
+            margin-top: -15px; /* Sedikit menonjol ke luar atas bingkai */
+            background-color: var(--btn-orange);
+            border: 5px solid var(--border-dark);
+            border-radius: 30px;
+            padding: 8px 30px;
+            box-shadow: 0 6px 0 var(--border-dark), inset 0 4px 0 rgba(255,255,255,0.4);
+            pointer-events: auto;
+        }
+        .top-tag-text {
+            color: white;
+            font-size: 1.2rem;
+            letter-spacing: 2px;
+            text-shadow: 0 2px 0 rgba(0,0,0,0.3);
+        }
+
+        /* Judul "PLAYSAFE" */
+        .title-container {
+            margin-top: 20px;
+            pointer-events: auto;
+        }
+        .game-title {
+            font-size: 5rem;
+            letter-spacing: 2px;
+            -webkit-text-stroke: 3px var(--border-dark); /* Outline hitam tebal */
+            color: white;
+            text-shadow: 0 8px 0 var(--border-dark); /* Bayangan bawah tebal */
+            display: flex;
+        }
+        /* Pewarnaan per huruf mengikuti gambar */
+        .game-title span {
+            display: inline-block;
+            transform-origin: bottom;
+            transition: transform 0.2s;
+        }
+        .game-title span:hover { transform: scale(1.1) rotate(-5deg); cursor: default; }
+        
+        .c-p { color: #ff3b3b; } /* Merah */
+        .c-l { color: #ff8b26; } /* Oranye */
+        .c-a1 { color: #ffce33; } /* Kuning */
+        .c-y { color: #5cdb3b; } /* Hijau */
+        .c-s { color: #2ab6ff; } /* Biru Muda */
+        .c-a2 { color: #1e3046; -webkit-text-stroke: 0; color: #1e88e5; -webkit-text-stroke: 3px var(--border-dark); } /* Biru Tua */
+        .c-f { color: #ab47bc; } /* Ungu */
+        .c-e { color: #ff5252; } /* Merah/Pink */
+
+
+        /* Container Menu Utama */
+        .main-menu {
+            display: flex;
+            gap: 30px;
+            margin-top: auto;
+            margin-bottom: 70px; /* Jarak dari bawah */
+            pointer-events: auto;
+        }
+
+        /* Struktur Tombol Utama (Bulatan + Label Pill) */
+        .menu-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            transition: transform 0.1s ease-in-out;
+            position: relative;
+        }
+
+        /* Efek ditekan */
+        .menu-item:active {
+            transform: translateY(8px);
+        }
+        .menu-item:active .btn-circle {
+            box-shadow: inset 0 8px 0 rgba(255,255,255,0.4), 0 2px 0 var(--border-dark);
+            transform: translateY(4px);
+        }
+        .menu-item:active .btn-label {
+            box-shadow: inset 0 4px 0 rgba(255,255,255,0.4), 0 0 0 var(--border-dark);
+            transform: translateY(6px);
+        }
+
+        /* Bagian Bulatan Ikon */
+        .btn-circle {
+            width: 130px;
+            height: 130px;
+            border-radius: 50%;
+            border: 6px solid var(--border-dark);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 3.5rem;
+            color: white;
+            /* Highlight atas transparan, bayangan bawah gelap, drop shadow */
+            box-shadow: 
+                inset 0 10px 0 rgba(255,255,255,0.4),
+                0 8px 0 var(--border-dark),
+                0 15px 10px rgba(0,0,0,0.2);
+            position: relative;
+            z-index: 2;
+            transition: all 0.1s;
+        }
+
+        /* Ikon spesifik penyesuaian bayangan */
+        .btn-circle i {
+            text-shadow: 0 4px 0 rgba(0,0,0,0.2);
+        }
+
+        /* Bagian Label Persegi Panjang */
+        .btn-label {
+            margin-top: -20px; /* Menarik label ke bawah bulatan */
+            padding: 25px 30px 10px 30px; /* Padding atas lebih besar karena tertutup bulatan */
+            border-radius: 25px;
+            border: 5px solid var(--border-dark);
+            font-size: 1.2rem;
+            color: white;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-shadow: 0 2px 0 rgba(0,0,0,0.3);
+            box-shadow: 
+                inset 0 4px 0 rgba(255,255,255,0.4),
+                0 6px 0 var(--border-dark);
+            z-index: 1;
+            min-width: 140px;
+            text-align: center;
+            transition: all 0.1s;
+        }
+
+        /* Pewarnaan Spesifik Tombol */
+        /* Tombol MULAI (Hijau) */
+        .btn-green .btn-circle, .btn-green .btn-label { background-color: var(--btn-green); }
+        .btn-green .btn-label { background-color: var(--btn-green-dark); }
+        .btn-green .btn-circle { background: linear-gradient(180deg, var(--btn-green) 50%, var(--btn-green-dark) 100%); }
+
+        /* Tombol BELAJAR (Biru) */
+        .btn-blue .btn-circle, .btn-blue .btn-label { background-color: var(--btn-blue); }
+        .btn-blue .btn-label { background-color: var(--btn-blue-dark); }
+        .btn-blue .btn-circle { background: linear-gradient(180deg, var(--btn-blue) 50%, var(--btn-blue-dark) 100%); }
+
+        /* Tombol PENCAPAIAN (Kuning) */
+        .btn-yellow .btn-circle, .btn-yellow .btn-label { background-color: var(--btn-yellow); }
+        .btn-yellow .btn-label { background-color: var(--btn-orange); } /* Label agak oranye */
+        .btn-yellow .btn-circle { background: linear-gradient(180deg, var(--btn-yellow) 50%, var(--btn-yellow-dark) 100%); }
+
+
+        /* Tombol Sudut (Audio & Pengaturan) */
+        .corner-btn {
+            position: absolute;
+            bottom: 25px;
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            border: 5px solid var(--border-dark);
+            font-size: 1.8rem;
+            color: white;
+            cursor: pointer;
+            pointer-events: auto;
+            box-shadow: 
+                inset 0 6px 0 rgba(255,255,255,0.4),
+                0 6px 0 var(--border-dark),
+                0 10px 10px rgba(0,0,0,0.2);
+            transition: transform 0.1s, box-shadow 0.1s;
+        }
+        .corner-btn i { text-shadow: 0 3px 0 rgba(0,0,0,0.2); }
+        
+        .corner-btn:active {
+            transform: translateY(6px);
+            box-shadow: inset 0 4px 0 rgba(255,255,255,0.4), 0 0 0 var(--border-dark);
+        }
+
+        .btn-audio {
+            left: 30px;
+            background: linear-gradient(180deg, #ff7b00 50%, #cc5b0b 100%);
+        }
+        
+        .btn-settings {
+            right: 30px;
+            background: linear-gradient(180deg, var(--btn-blue) 50%, var(--btn-blue-dark) 100%);
+        }
+
+        /* Responsivitas Dasar */
+        @media (max-width: 768px) {
+            .game-title { font-size: 3.5rem; }
+            .btn-circle { width: 90px; height: 90px; font-size: 2.5rem; }
+            .btn-label { font-size: 0.9rem; min-width: 110px; padding: 20px 15px 8px 15px; }
+            .main-menu { gap: 15px; margin-bottom: 50px; }
+            .corner-btn { width: 50px; height: 50px; font-size: 1.2rem; bottom: 15px; }
+            .btn-audio { left: 15px; }
+            .btn-settings { right: 15px; }
+            .sun { transform: scale(0.7); top: 10px; right: 10px; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+        
+        <!-- ================= LAYER LATAR BELAKANG ================= -->
+        <div class="sun-rays"></div>
+        
+        <!-- Matahari Animasi -->
+        <div class="sun">
+            <div class="sun-spike sp-1"></div><div class="sun-spike sp-2"></div>
+            <div class="sun-spike sp-3"></div><div class="sun-spike sp-4"></div>
+            <div class="sun-spike sp-5"></div><div class="sun-spike sp-6"></div>
+            <div class="sun-spike sp-7"></div><div class="sun-spike sp-8"></div>
+            <div class="sun-smile"></div>
+        </div>
+
+        <div class="cloud cloud-1"></div>
+        <div class="cloud cloud-2"></div>
+        
+        <div class="rainbow-container"><div class="rainbow"></div></div>
+        
+        <!-- Pohon -->
+        <div class="tree tree-1">
+            <div class="leaves"></div>
+            <div class="trunk"></div>
+        </div>
+        <div class="tree tree-2">
+            <div class="leaves"></div>
+            <div class="trunk"></div>
+        </div>
+        <div class="tree tree-3">
+            <div class="leaves"></div>
+            <div class="trunk"></div>
+        </div>
+
+        <!-- Bintang/Bunga kecil -->
+        <i class="fas fa-star sparkle spk-1"></i>
+        <i class="fas fa-star sparkle spk-2"></i>
+        <i class="fas fa-certificate sparkle spk-3"></i>
+        <i class="fas fa-star sparkle spk-4"></i>
+        <i class="fas fa-certificate sparkle spk-5"></i>
+
+        <!-- Bukit -->
+        <div class="landscape">
+            <div class="hill hill-back-left"></div>
+            <div class="hill hill-back-right"></div>
+            <div class="hill hill-front"></div>
+        </div>
+
+
+        <!-- ================= LAYER UI (ANTARMUKA) ================= -->
+        <div class="ui-layer">
+            
+            <!-- Label Atas -->
+            <div class="top-tag-container">
+                <span class="top-tag-text">HOME SCREEN</span>
+            </div>
+
+            <!-- Judul -->
+            <div class="title-container">
+                <h1 class="game-title">
+                    <span class="c-p">P</span>
+                    <span class="c-l">L</span>
+                    <span class="c-a1">A</span>
+                    <span class="c-y">Y</span>
+                    <span class="c-s">S</span>
+                    <span class="c-a2">A</span>
+                    <span class="c-f">F</span>
+                    <span class="c-e">E</span>
+                </h1>
+            </div>
+
+            <!-- Tombol Menu Utama -->
+            <div class="main-menu">
+                
+                <!-- Tombol 1: Mulai -->
+                <div class="menu-item btn-green" onclick="handleMenuClick('Mulai')">
+                    <div class="btn-circle">
+                        <i class="fas fa-play" style="margin-left: 8px;"></i> <!-- Margin untuk menengahkan ikon play -->
+                    </div>
+                    <div class="btn-label">MULAI</div>
+                </div>
+
+                <!-- Tombol 2: Belajar -->
+                <div class="menu-item btn-blue" onclick="handleMenuClick('Belajar')">
+                    <div class="btn-circle">
+                        <i class="fas fa-book-open"></i>
+                    </div>
+                    <div class="btn-label">BELAJAR</div>
+                </div>
+
+                <!-- Tombol 3: Pencapaian -->
+                <div class="menu-item btn-yellow" onclick="handleMenuClick('Pencapaian')">
+                    <div class="btn-circle">
+                        <i class="fas fa-trophy"></i>
+                    </div>
+                    <div class="btn-label">PENCAPAIAN</div>
+                </div>
+
+            </div>
+
+            <!-- Tombol Pojok Bawah -->
+            <button class="corner-btn btn-audio" onclick="toggleAudio()" id="audioBtn">
+                <i class="fas fa-volume-up"></i>
+            </button>
+            
+            <button class="corner-btn btn-settings" onclick="openSettings()">
+                <i class="fas fa-cog"></i>
+            </button>
+
+        </div>
+    </div>
+
+    <!-- Script JavaScript untuk Interaksi Dasar -->
+    <script>
+        // Status Audio (Sederhana)
+        let isAudioOn = true;
+
+        // Fungsi untuk menangani klik tombol menu utama
+        function handleMenuClick(menuName) {
+            // Dalam implementasi nyata, ini akan berpindah halaman atau scene
+            console.log("Tombol ditekan: " + menuName);
+            
+            // Contoh efek suara visual (hanya log untuk saat ini)
+            playSound('click');
+        }
+
+        // Fungsi untuk menangani klik tombol audio
+        function toggleAudio() {
+            isAudioOn = !isAudioOn;
+            const audioBtnIcon = document.querySelector('#audioBtn i');
+            
+            if (isAudioOn) {
+                audioBtnIcon.className = 'fas fa-volume-up';
+                console.log("Audio Dinyalakan");
+            } else {
+                audioBtnIcon.className = 'fas fa-volume-mute';
+                console.log("Audio Dimatikan");
+            }
+            playSound('click');
+        }
+
+        // Fungsi untuk menangani klik tombol pengaturan
+        function openSettings() {
+            console.log("Membuka menu pengaturan...");
+            playSound('click');
+        }
+
+        // Fungsi dummy untuk memutar suara
+        function playSound(type) {
+            if (!isAudioOn) return;
+            // Di sini Anda bisa menambahkan objek Audio() nyata
+            // contoh: new Audio('click.mp3').play();
+        }
+
+        // Menambahkan sedikit animasi melayang pada judul
+        const titleLetters = document.querySelectorAll('.game-title span');
+        titleLetters.forEach((letter, index) => {
+            letter.style.animation = `floatLetter 2s ease-in-out infinite alternate ${index * 0.1}s`;
+        });
+
+        // CSS dinamis untuk animasi huruf
+        const style = document.createElement('style');
+        style.innerHTML = `
+            @keyframes floatLetter {
+                0% { transform: translateY(0); }
+                100% { transform: translateY(-5px); }
+            }
+        `;
+        document.head.appendChild(style);
+
+    </script>
+</body>
+</html>

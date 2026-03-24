@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Level 1 - Kenali Tubuhku</title>
+    <!-- Menggunakan font Nunito untuk gaya tulisan membulat yang serupa dengan gambar -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@800;900&display=swap" rel="stylesheet">
+    <!-- FontAwesome untuk Ikon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --sky-blue: #9ae0fb;
+            --border-dark: #1b2c3d;
+            
+            --orange-tag: #ff8c21;
+            --yellow-btn: #ffcb1e;
+            --yellow-star: #ffcc00;
+            
+            --red-heart: #ff3c3c;
+            --grey-heart: #4a5a6a;
+            
+            --bg-score: #1b2c3d;
+            
+            --green-btn: #41b83d;
+            --red-btn: #ee4747;
+            --neutral-btn: #8ca5bb; /* Warna netral awal */
+            
+            --grass-light: #90cd45;
+            --grass-dark: #6eb92b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none; /* Mencegah teks daripada dipilih */
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #2c3e50; /* Latar belakang luar */
+            font-family: 'Nunito', sans-serif;
+            padding: 20px;
+        }
+
+        /* Bekas Utama Permainan */
+        .game-board {
+            position: relative;
+            width: 100%;
+            max-width: 850px;
+            aspect-ratio: 16 / 10;
+            background: linear-gradient(to bottom, #7accf5 0%, #c1ebff 50%, #e2f5ff 100%);
+            border: 6px solid var(--border-dark);
+            border-radius: 25px;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.3);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* --- BAHAGIAN ATAS (HEADER & UI KETAHANAN/SKOR) --- */
+        
+        .top-badge {
+            position: absolute;
+            top: -22px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: var(--orange-tag);
+            color: white;
+            padding: 8px 40px;
+            border-radius: 30px;
+            border: 4px solid var(--border-dark);
+            font-size: 1.2rem;
+            font-weight: 900;
+            letter-spacing: 1px;
+            text-shadow: 0 2px 0 rgba(0,0,0,0.2);
+            box-shadow: inset 0 -4px 0 rgba(0,0,0,0.1), 0 4px 0 var(--border-dark);
+            white-space: nowrap;
+            z-index: 20;
+        }
+
+        .ui-top-bar {
+            width: 100%;
+            padding: 25px 20px 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 10;
+        }
+
+        .btn-back {
+            width: 50px;
+            height: 50px;
+            background-color: var(--yellow-btn);
+            border: 4px solid var(--border-dark);
+            border-radius: 50%;
+            color: white;
+            font-size: 1.5rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            box-shadow: inset 0 -4px 0 rgba(0,0,0,0.15), 0 4px 0 var(--border-dark);
+            transition: transform 0.1s;
+        }
+        .btn-back:active { transform: translateY(4px); box-shadow: inset 0 -2px 0 rgba(0,0,0,0.15), 0 0 0 var(--border-dark); }
+
+        .lives-container {
+            display: flex;
+            gap: 5px;
+            font-size: 1.8rem;
+        }
+        .heart-red { color: var(--red-heart); text-shadow: 0 2px 0 var(--border-dark), 2px 0 0 var(--border-dark), -2px 0 0 var(--border-dark), 0 -2px 0 var(--border-dark); }
+        .heart-grey { color: var(--grey-heart); text-shadow: 0 2px 0 var(--border-dark), 2px 0 0 var(--border-dark), -2px 0 0 var(--border-dark), 0 -2px 0 var(--border-dark); }
+
+        .score-box {
+            background-color: var(--bg-score);
+            color: white;
+            padding: 5px 20px;
+            border-radius: 20px;
+            font-size: 1.3rem;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: 3px solid var(--border-dark);
+            box-shadow: inset 0 -3px 0 rgba(0,0,0,0.3);
+        }
+        .score-box i { color: var(--yellow-star); }
+
+        /* --- KOTAK SOALAN --- */
+        .question-panel {
+            background-color: white;
+            color: var(--border-dark);
+            padding: 15px 30px;
+            border-radius: 20px;
+            border: 4px solid var(--border-dark);
+            width: 85%;
+            text-align: center;
+            font-size: 1.35rem;
+            font-weight: 900;
+            line-height: 1.2;
+            margin-top: 5px;
+            box-shadow: 0 6px 0 rgba(0,0,0,0.08);
+            z-index: 10;
+        }
+
+        /* --- KAWASAN PERMAINAN & LUKISAN --- */
+        .game-play-area {
+            position: relative;
+            flex-grow: 1;
+            width: 100%;
+            overflow: hidden;
+            border-bottom-left-radius: 20px;
+            border-bottom-right-radius: 20px;
+        }
+
+        .bg-clouds {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0; left: 0;
+            z-index: 1;
+            background-image: 
+                radial-gradient(circle at 15% 40%, white 30px, transparent 31px),
+                radial-gradient(circle at 22% 45%, white 40px, transparent 41px),
+                radial-gradient(circle at 28% 40%, white 25px, transparent 26px),
+                radial-gradient(circle at 85% 30%, white 35px, transparent 36px),
+                radial-gradient(circle at 92% 35%, white 45px, transparent 46px),
+                radial-gradient(circle at 78% 35%, white 25px, transparent 26px);
+            opacity: 0.8;
+        }
+
+        .grass-layer {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 18%;
+            background-color: var(--grass-light);
+            border-top: 4px solid var(--border-dark);
+            z-index: 2;
+        }
+        .grass-layer::before {
+            content: '';
+            position: absolute;
+            top: -20px; left: -10%;
+            width: 120%; height: 40px;
+            background-color: var(--grass-dark);
+            border-radius: 50%;
+            z-index: -1;
+        }
+        
+        .svg-layer {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 5;
+            pointer-events: none;
+        }
+
+        /* --- BUTANG PILIHAN --- */
+        .btn-part {
+            position: absolute;
+            padding: 8px 18px;
+            border-radius: 12px;
+            border: 4px solid var(--border-dark);
+            color: white;
+            font-size: 1.2rem;
+            font-weight: 900;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            z-index: 10;
+            transition: transform 0.1s, background-color 0.2s;
+            box-shadow: inset 0 -4px 0 rgba(0,0,0,0.2), 0 4px 0 var(--border-dark);
+        }
+        .btn-part:active { transform: translateY(4px); box-shadow: inset 0 -2px 0 rgba(0,0,0,0.2), 0 0 0 var(--border-dark); }
+
+        .btn-neutral { background-color: var(--neutral-btn); }
+        .btn-green { background-color: var(--green-btn); }
+        .btn-red { background-color: var(--red-btn); }
+        
+        /* Layout khusus */
+        .col-layout { flex-direction: column; padding: 5px 15px; gap: 2px;} 
+        .row-layout { flex-direction: row; padding: 8px 18px; gap: 8px; }
+
+        .btn-part i { text-shadow: 0 2px 0 rgba(0,0,0,0.3); font-size: 1.3rem; }
+
+        /* Posisi Butang */
+        .pos-kepala { top: 38%; left: 12%; }
+        .pos-kemaluan { bottom: 25%; left: 12%; }
+        .pos-dada { top: 38%; right: 12%; }
+        .pos-tangan { bottom: 25%; right: 12%; }
+
+        /* --- POPUP PEMILIHAN JAWAPAN --- */
+        .selection-popup {
+            position: absolute;
+            display: none;
+            flex-direction: row;
+            gap: 15px;
+            background-color: white;
+            padding: 10px 15px;
+            border-radius: 15px;
+            border: 4px solid var(--border-dark);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+            z-index: 100;
+            transform: scale(0.5);
+            opacity: 0;
+            transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.2s;
+        }
+        
+        .selection-popup.show {
+            transform: scale(1);
+            opacity: 1;
+        }
+
+        /* Segitiga panah di bawah popup */
+        .selection-popup::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 10px 10px 0;
+            border-style: solid;
+            border-color: var(--border-dark) transparent transparent transparent;
+        }
+
+        .popup-opt {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            border: 3px solid var(--border-dark);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.5rem;
+            color: white;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+        .popup-opt:active { transform: scale(0.9); }
+        .opt-check { background-color: var(--green-btn); box-shadow: inset 0 -3px 0 rgba(0,0,0,0.2); }
+        .opt-cross { background-color: var(--red-btn); box-shadow: inset 0 -3px 0 rgba(0,0,0,0.2); }
+
+
+        /* --- BUTANG SEMAK DI BAWAH --- */
+        .btn-cek {
+            position: absolute;
+            bottom: -22px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: var(--green-btn);
+            color: white;
+            padding: 8px 50px;
+            border-radius: 25px;
+            border: 4px solid var(--border-dark);
+            font-size: 1.4rem;
+            font-weight: 900;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: inset 0 -4px 0 rgba(0,0,0,0.2), 0 4px 0 var(--border-dark);
+            z-index: 20;
+            transition: transform 0.1s;
+        }
+        .btn-cek:active { transform: translateX(-50%) translateY(4px); box-shadow: inset 0 -2px 0 rgba(0,0,0,0.2), 0 0 0 var(--border-dark); }
+
+
+        @media (max-width: 600px) {
+            .question-panel { font-size: 1.1rem; padding: 10px 15px; }
+            .btn-part { font-size: 0.9rem; padding: 5px 10px; }
+            .btn-part i { font-size: 1rem; }
+            .top-badge { font-size: 1rem; padding: 5px 20px; }
+            .selection-popup { padding: 8px 12px; gap: 10px; }
+            .popup-opt { width: 38px; height: 38px; font-size: 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-board">
+        <div class="top-badge"><i class="fas fa-star" style="color: white; font-size: 0.9rem; margin-right:5px;"></i> LEVEL 1 - KENALI TUBUHKU <i class="fas fa-star" style="color: white; font-size: 0.9rem; margin-left:5px;"></i></div>
+
+        <div class="ui-top-bar">
+            <button class="btn-back" onclick="playClick()"><i class="fas fa-arrow-left"></i></button>
+            <div class="lives-container" id="lives-container">
+                <i class="fas fa-heart heart-red"></i>
+                <i class="fas fa-heart heart-red"></i>
+                <i class="fas fa-heart heart-red"></i>
+            </div>
+            <div class="score-box">
+                <i class="fas fa-star"></i> 120
+            </div>
+        </div>
+
+        <div class="question-panel">
+            Pilih bagian tubuh yang TIDAK<br>BOLEH disentuh orang lain!
+        </div>
+
+        <div class="game-play-area">
+            <div class="bg-clouds"></div>
+            
+            <div class="grass-layer">
+                <svg width="100%" height="100%" style="position: absolute; top: 0; left: 0;">
+                    <circle cx="10%" cy="40%" r="8" fill="#ffcb1e" stroke="#1b2c3d" stroke-width="2"/>
+                    <circle cx="8%" cy="55%" r="8" fill="#ffcb1e" stroke="#1b2c3d" stroke-width="2"/>
+                    <circle cx="12%" cy="55%" r="8" fill="#ffcb1e" stroke="#1b2c3d" stroke-width="2"/>
+                    <circle cx="10%" cy="48%" r="4" fill="#ff8c21" stroke="#1b2c3d" stroke-width="2"/>
+                    
+                    <circle cx="88%" cy="50%" r="10" fill="#ff8c21" stroke="#1b2c3d" stroke-width="2"/>
+                    <circle cx="85%" cy="68%" r="10" fill="#ff8c21" stroke="#1b2c3d" stroke-width="2"/>
+                    <circle cx="91%" cy="68%" r="10" fill="#ff8c21" stroke="#1b2c3d" stroke-width="2"/>
+                    <circle cx="88%" cy="60%" r="5" fill="#ffcb1e" stroke="#1b2c3d" stroke-width="2"/>
+                </svg>
+            </div>
+
+            <svg class="svg-layer" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice">
+                <!-- Garisan Putus-putus -->
+                <path d="M 230 180 L 260 180 Q 280 180 280 160 L 280 140 Q 280 120 300 120 L 360 120" fill="none" stroke="#6eb92b" stroke-width="3" stroke-dasharray="8,8" />
+                <circle cx="360" cy="120" r="5" fill="#41b83d" stroke="#1b2c3d" stroke-width="2" />
+                
+                <path d="M 230 320 L 260 320 Q 280 320 280 340 L 280 350 Q 280 370 300 370 L 380 370" fill="none" stroke="#6eb92b" stroke-width="3" stroke-dasharray="8,8" />
+                <circle cx="380" cy="370" r="5" fill="#41b83d" stroke="#1b2c3d" stroke-width="2" />
+
+                <path d="M 560 180 L 530 180 Q 510 180 510 200 L 510 230 Q 510 250 490 250 L 440 250" fill="none" stroke="#6eb92b" stroke-width="3" stroke-dasharray="8,8" />
+                <circle cx="440" cy="250" r="5" fill="#41b83d" stroke="#1b2c3d" stroke-width="2" />
+
+                <path d="M 560 330 L 530 330 Q 510 330 510 310 L 510 290 Q 510 270 490 270 L 485 270" fill="none" stroke="#6eb92b" stroke-width="3" stroke-dasharray="8,8" />
+                <circle cx="485" cy="270" r="5" fill="#41b83d" stroke="#1b2c3d" stroke-width="2" />
+
+                <!-- Memanggil file gambar cewe.png -->
+                <image href="cewe.png" x="270" y="50" width="260" height="340" preserveAspectRatio="xMidYMid meet" />
+            </svg>
+
+            <!-- Butang yang diubah ke keadaan netral -->
+            <button class="btn-part btn-neutral pos-kepala row-layout" onclick="openPopup(this, 'kepala', event)">
+                <i class="far fa-circle"></i> <span>Kepala</span>
+            </button>
+
+            <button class="btn-part btn-neutral pos-kemaluan col-layout" onclick="openPopup(this, 'kemaluan', event)">
+                <i class="far fa-circle"></i> <span>Kemaluan</span>
+            </button>
+
+            <button class="btn-part btn-neutral pos-dada row-layout" onclick="openPopup(this, 'dada', event)">
+                <i class="far fa-circle"></i> <span>Dada</span>
+            </button>
+
+            <button class="btn-part btn-neutral pos-tangan row-layout" onclick="openPopup(this, 'tangan', event)">
+                <i class="far fa-circle"></i> <span>Tangan</span>
+            </button>
+
+            <!-- Elemen Popup (tersembunyi secara lalai) -->
+            <div id="selection-popup" class="selection-popup">
+                <div class="popup-opt opt-check" onclick="selectAnswer('check', event)">
+                    <i class="fas fa-check"></i>
+                </div>
+                <div class="popup-opt opt-cross" onclick="selectAnswer('cross', event)">
+                    <i class="fas fa-times"></i>
+                </div>
+            </div>
+
+        </div>
+
+        <button class="btn-cek" onclick="checkAnswers()">
+            <i class="fas fa-check"></i> CEK
+        </button>
+
+    </div>
+
+    <script>
+        let activeButton = null;
+        let activePart = null;
+        let lives = 3;
+
+        // Simpan jawapan pengguna
+        const userAnswers = {
+            kepala: null,
+            kemaluan: null,
+            dada: null,
+            tangan: null
+        };
+
+        function playClick() {
+            // Placeholder untuk efek suara
+            console.log("Klik!");
+        }
+
+        function openPopup(btnElement, partName, event) {
+            event.stopPropagation(); // Halang klik dari menutup popup terus
+            playClick();
+            
+            activeButton = btnElement;
+            activePart = partName;
+            
+            const popup = document.getElementById('selection-popup');
+            const board = document.querySelector('.game-play-area');
+            
+            // Dapatkan koordinat elemen untuk meletakkan popup
+            const btnRect = btnElement.getBoundingClientRect();
+            const boardRect = board.getBoundingClientRect();
+            
+            // Kira posisi popup (di atas butang)
+            const top = btnRect.top - boardRect.top - 65; 
+            const left = btnRect.left - boardRect.left + (btnRect.width / 2) - 55; // 55 = separuh dari lebar popup
+            
+            popup.style.top = top + 'px';
+            popup.style.left = left + 'px';
+            popup.style.display = 'flex';
+            
+            // Timeout sedikit untuk membolehkan animasi CSS berjalan
+            setTimeout(() => {
+                popup.classList.add('show');
+            }, 10);
+        }
+
+        function selectAnswer(choice, event) {
+            event.stopPropagation();
+            playClick();
+            
+            if (!activeButton) return;
+            
+            userAnswers[activePart] = choice;
+            
+            // Tukar rupa butang berdasarkan pilihan
+            const icon = activeButton.querySelector('i');
+            activeButton.classList.remove('btn-neutral', 'btn-green', 'btn-red');
+            
+            if (choice === 'check') {
+                activeButton.classList.add('btn-green');
+                icon.className = 'fas fa-check';
+            } else if (choice === 'cross') {
+                activeButton.classList.add('btn-red');
+                icon.className = 'fas fa-times';
+            }
+            
+            closePopup();
+        }
+
+        function closePopup() {
+            const popup = document.getElementById('selection-popup');
+            popup.classList.remove('show');
+            setTimeout(() => {
+                popup.style.display = 'none';
+            }, 200);
+            
+            activeButton = null;
+            activePart = null;
+        }
+
+        // Tutup popup apabila klik di mana-mana kawasan lain
+        document.addEventListener('click', function(e) {
+            const popup = document.getElementById('selection-popup');
+            if (popup.classList.contains('show')) {
+                // Pastikan yang diklik bukan popup itu sendiri
+                if (!popup.contains(e.target)) {
+                    closePopup();
+                }
+            }
+        });
+        
+        // Sembunyikan popup jika tetingkap diubah saiz (untuk mengelakkan popup terapung di tempat salah)
+        window.addEventListener('resize', closePopup);
+
+        function updateLivesUI() {
+            const livesContainer = document.getElementById('lives-container');
+            livesContainer.innerHTML = '';
+            for (let i = 0; i < 3; i++) {
+                if (i < lives) {
+                    livesContainer.innerHTML += '<i class="fas fa-heart heart-red"></i>\n';
+                } else {
+                    livesContainer.innerHTML += '<i class="fas fa-heart heart-grey"></i>\n';
+                }
+            }
+        }
+
+        function resetGame() {
+            lives = 3;
+            updateLivesUI();
+            
+            // Reset semua butang
+            document.querySelectorAll('.btn-part').forEach(btn => {
+                btn.classList.remove('btn-green', 'btn-red');
+                btn.classList.add('btn-neutral');
+                btn.querySelector('i').className = 'far fa-circle';
+            });
+            
+            userAnswers.kepala = null;
+            userAnswers.kemaluan = null;
+            userAnswers.dada = null;
+            userAnswers.tangan = null;
+        }
+
+        function checkAnswers() {
+            playClick();
+            
+            // Semak jika semua telah dijawab
+            const isAllAnswered = Object.values(userAnswers).every(ans => ans !== null);
+            
+            if (!isAllAnswered) {
+                alert("Sila isi semua kotak jawapan terlebih dahulu!");
+                return;
+            }
+
+            // Kunci Jawapan Sebenar
+            // Kepala: X (Cross / False)
+            // Tangan: X (Cross / False)
+            // Dada: Centang (Check / True)
+            // Kemaluan: Centang (Check / True)
+            
+            let isCorrect = true;
+            if (userAnswers.kepala !== 'cross') isCorrect = false;
+            if (userAnswers.tangan !== 'cross') isCorrect = false;
+            if (userAnswers.dada !== 'check') isCorrect = false;
+            if (userAnswers.kemaluan !== 'check') isCorrect = false;
+
+            if (isCorrect) {
+                alert("Luar biasa! Jawapan anda TEPAT. Anda sudah kenal bagian yang aman dan tidak aman untuk disentuh.");
+            } else {
+                lives--;
+                updateLivesUI();
+                
+                if (lives > 0) {
+                    alert("Oh tidak, ada jawaban yang salah! Nyawa kamu berkurang 1. Mari kita perbaiki lagi!");
+                } else {
+                    alert("Permainan Selesai! Kamu kehabisan nyawa (Hati habis). Silakan coba lagi dari awal ya!");
+                    resetGame();
+                }
+            }
+        }
+    </script>
+</body>
+</html>
